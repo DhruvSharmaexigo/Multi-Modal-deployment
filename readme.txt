@@ -1,0 +1,2 @@
+--> Azure OpenAI is a dumb lib made by dumb devs , watch out for versioning even within their documentation, find it within the endpoint target url hover mode.
+--> hours wasted == 1.35

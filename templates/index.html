@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Talk to Grok</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    #chat-box {
+      border: 1px solid #ccc;
+      padding: 15px;
+      height: 300px;
+      overflow-y: auto;
+      margin-bottom: 20px;
+      white-space: pre-wrap; /* keep formatting */
+    }
+    .user { color: blue; margin: 5px 0; }
+    .grok { color: green; margin: 5px 0; }
+    pre.json-output {
+      background: #f4f4f4;
+      border: 1px solid #ddd;
+      padding: 10px;
+      border-radius: 5px;
+      overflow-x: auto;
+    }
+    input, button {
+      padding: 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Talk to Grok 🤖</h1>
+  <div id="chat-box"></div>
+  <input type="text" id="prompt" placeholder="Type your message..." size="50">
+  <button onclick="sendMessage()">Send</button>
+
+  <script>
+    async function sendMessage() {
+      const prompt = document.getElementById("prompt").value;
+      if (!prompt) return;
+
+      const chatBox = document.getElementById("chat-box");
+      chatBox.innerHTML += `<div class="user"><b>You:</b> ${prompt}</div>`;
+      document.getElementById("prompt").value = "";
+
+      try {
+        const res = await fetch("/grok/invoke", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        });
+        const data = await res.json();
+
+        if (data.response) {
+          let content = data.response.trim();
+          let formatted = content;
+
+          // Try to parse JSON
+          try {
+            const parsed = JSON.parse(content);
+            formatted = `<pre class="json-output">${JSON.stringify(parsed, null, 2)}</pre>`;
+          } catch {
+            // Not JSON → just text
+            formatted = content;
+          }
+
+          chatBox.innerHTML += `<div class="grok"><b>Grok:</b> ${formatted}</div>`;
+        } else {
+          chatBox.innerHTML += `<div class="grok"><b>Error:</b> ${data.error}</div>`;
+        }
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+      } catch (err) {
+        chatBox.innerHTML += `<div class="grok"><b>Error:</b> ${err}</div>`;
+      }
+    }
+  </script>
+</body>
+</html>
